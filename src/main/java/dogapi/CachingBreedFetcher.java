@@ -12,17 +12,31 @@ import java.util.*;
  *
  * The cache maps the name of a breed to its list of sub breed names.
  */
-public class CachingBreedFetcher implements BreedFetcher {
-    // TODO Task 2: Complete this class
+public class CachingBreedFetcher implements BreedFetcher{
+    public HashMap<String, List<String>> breedToSubbreed;
     private int callsMade = 0;
+    private BreedFetcher fetcher;
     public CachingBreedFetcher(BreedFetcher fetcher) {
-
+        this.fetcher = fetcher;
+        breedToSubbreed = new HashMap<>();
     }
 
     @Override
-    public List<String> getSubBreeds(String breed) {
+    public List<String> getSubBreeds(String breed) throws BreedNotFoundException {
+        if (breedToSubbreed.containsKey(breed)) {
+            return breedToSubbreed.get(breed);
+        }
+        try {
+            List<String> subBreeds = fetcher.getSubBreeds(breed);
+            breedToSubbreed.put(breed, subBreeds);
+            callsMade++;
+            return subBreeds;
+        }
+        catch (BreedNotFoundException e) {
+            callsMade++;
+            throw e;
+        }
         // return statement included so that the starter code can compile and run.
-        return new ArrayList<>();
     }
 
     public int getCallsMade() {
